@@ -411,14 +411,22 @@ function waitTargets(){
 }
 function waitLine(last){
   var ids=waitTargets();if(!ids.length)return null;
-  var names=ids.map(nameOfId);
-  var joined=names.length>1?(names.slice(0,-1).join('، ')+' و'+names[names.length-1]):names[0];
-  var mins=ids.map(function(i){return (REACH[i]||{}).min||10;});
-  var every=Math.min.apply(null,mins);
-  var st=(ST.status||[]).filter(function(s){return s.id===ids[0];})[0];
-  var parts=['مستني رد من '+joined];
-  parts.push(names.length>1?('بيردوا كل '+every+' د'):('بيرد كل '+every+' د'));
-  if(st&&st.checked_at)parts.push('آخر فحص '+rel(st.checked_at));
+  var nowIds=ids.filter(function(i){return (REACH[i]||{}).mode==='mention';});
+  var laterIds=ids.filter(function(i){return (REACH[i]||{}).mode==='every';});
+  var parts=[];
+  if(nowIds.length)parts.push('حمدان بيرد على طول');
+  if(laterIds.length){
+    var names=laterIds.map(nameOfId);
+    var joined=names.length>1?(names.slice(0,-1).join(' و')+' و'+names[names.length-1]):names[0];
+    var every=Math.min.apply(null,laterIds.map(function(i){return (REACH[i]||{}).min||10;}));
+    parts.unshift('مستني رد من '+joined);
+    parts.push('بيفحصوا كل '+every+' د');
+    var st=(ST.status||[]).filter(function(s){return s.id===laterIds[0];})[0];
+    if(st&&st.checked_at)parts.push('آخر فحص '+rel(st.checked_at));
+    parts.push('متوقع خلال '+every+' د');
+  }
+  var secs=Math.round((Date.now()-ms(last.ts))/1000);
+  if(secs>=0)parts.push('فات '+(secs<60?secs+' ثانية':Math.round(secs/60)+' د'));
   return parts.join(' · ');
 }
 function quietLine(last){
@@ -611,6 +619,13 @@ document.getElementById('box').addEventListener('keydown',function(ev){
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false);});
 window.addEventListener('resize',fitPad);
 setInterval(checkSends,5000);
+setInterval(function(){
+  var w=document.querySelector('.wait');
+  if(!w)return;
+  var last=ALL.length?ALL[ALL.length-1]:null;
+  if(!last||last.from!=='eslam')return;
+  var t=waitLine(last);if(t&&w.textContent!==t)w.textContent=t;
+},5000);
 
 window.__t.dcl=Math.round(performance.now());
 renderSeg();fitPad();
