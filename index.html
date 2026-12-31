@@ -534,6 +534,10 @@ function apply(s,first){
   if(s.status)ST.status=s.status;
   if(s.now)ST.now=s.now;
   if(s.ver)ver=s.ver;
+  if(first&&s.messages){
+    var live={};s.messages.forEach(function(m){live[m.id]=1;});
+    ALL=ALL.filter(function(m){return live[m.id]||(MSG[m.id]&&MSG[m.id].st!=='sent');});
+  }
   (s.messages||[]).forEach(function(m){
     if(MSG[m.id]&&MSG[m.id].st!=='sent')MSG[m.id].st='sent';
     if(!findMsg(m.id))ALL.push(m);
