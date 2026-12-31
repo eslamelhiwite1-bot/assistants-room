@@ -184,6 +184,17 @@ function rel(ts, now){
   if (dd < 7) return 'قبل ' + dd + ' يوم';
   return fmt(ts).d;
 }
+function roleOf(s){
+  if (!s) return '';
+  if (s.id === 'hamdan') return 'المنسق';
+  if (s.id === 'genie') return 'حساب تاني';
+  return safe(s.role || '').replace(/\binstinct\b/gi, '').replace(/^\s*[—–-]\s*/, '').trim();
+}
+function nameOf(s){
+  if (!s) return '';
+  if (s.id === 'hamdan') return 'حمدان';
+  return safe(s.name || s.id);
+}
 function stateCls(s){ return s==='ready'?'ready':s==='away'?'away':s==='absent'?'absent':''; }
 function idOf(x){
   var hit = (ST.status||[]).filter(function(s){ return s.id === x || s.name === x; })[0];
@@ -237,7 +248,7 @@ function renderAgents(){
   (ST.status||[]).forEach(function(s){
     var row = el('div','agent'); row.id = 'ag-' + s.id;
     var w = el('div','avw ' + s.id);
-    var img = el('img'); img.alt = safe(s.name); img.loading = 'lazy';
+    var img = el('img'); img.alt = nameOf(s); img.loading = 'lazy';
     paintAvatar(s.id, img);
     w.appendChild(img);
     row.appendChild(w);
@@ -245,9 +256,10 @@ function renderAgents(){
     var meta = el('div','meta');
     var nm = el('div','nm');
     nm.appendChild(el('span','dot ' + stateCls(s.state)));
-    nm.appendChild(el('span', null, safe(s.name)));
+    nm.appendChild(el('span', null, nameOf(s)));
     meta.appendChild(nm);
-    if (s.role) meta.appendChild(el('div','rl', safe(s.role)));
+    var rl = roleOf(s);
+    if (rl) meta.appendChild(el('div','rl', rl));
     var st = el('div','st'); st.id = 'st-' + s.id;
     st.appendChild(el('span', null, safe(s.detail || '')));
     meta.appendChild(st);
@@ -297,7 +309,7 @@ function renderStream(full){
     var d = el('div','msg' + (me ? ' me' : '') +  + (grouped ? ' cont' : ''));
     if (!grouped) {
       var who = el('div','who');
-      who.appendChild(el('b', null, me ? 'إنت' : safe(m.from)));
+      who.appendChild(el('b', null, me ? 'إنت' : idOf(m.from) === 'hamdan' ? 'حمدان' : safe(m.from)));
       var f = fmt(m.ts);
       if (f.t) { var t = el('span','tt', f.t); t.setAttribute('dir','ltr'); who.appendChild(t); }
       if (m.target && m.target !== 'all') who.appendChild(el('span','tg','· ' + safe(m.target)));
