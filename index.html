@@ -103,7 +103,7 @@
     padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
   @media (min-width:1000px){ .composer{padding:12px 28px calc(12px + env(safe-area-inset-bottom))} }
   .inner{max-width:760px;margin:0 auto}
-  @media (min-width:1000px){ .inner{max-width:760px;margin-inline-start:auto} }
+  @media (min-width:1000px){ .inner{max-width:none;margin:0} .row{max-width:none} }
   .seg{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
   .seg::-webkit-scrollbar{display:none}
   .seg button{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:#8FA0BD;
