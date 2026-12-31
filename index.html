@@ -309,7 +309,8 @@ function renderStream(full){
     var me = (m.from === 'eslam');
     var t0 = ms(m.ts);
     var grouped = (m.from === lastWho) && t0 && lastMs && (t0 - lastMs) < 300000;
-    var d = el('div','msg' + (me ? ' me' : '') +  + (grouped ? ' cont' : ''));
+    var cls = 'msg' + (me ? ' me' : '') + (grouped ? ' cont' : '');
+    var d = el('div', cls);
     if (!grouped) {
       var who = el('div','who');
       who.appendChild(el('b', null, me ? 'إنت' : idOf(m.from) === 'hamdan' ? 'حمدان' : safe(m.from)));
