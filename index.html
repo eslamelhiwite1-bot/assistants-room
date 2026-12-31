@@ -535,13 +535,12 @@ function apply(s,first){
   if(s.now)ST.now=s.now;
   if(s.ver)ver=s.ver;
   (s.messages||[]).forEach(function(m){
-    if(seen[m.id])return;
-    if(!findMsg(m.id)){ALL.push(m);}
-    if(MSG[m.id])MSG[m.id].st='sent';
+    if(MSG[m.id]&&MSG[m.id].st!=='sent')MSG[m.id].st='sent';
+    if(!findMsg(m.id))ALL.push(m);
     seen[m.id]=1;
   });
   ALL.sort(function(a,b){return (ms(a.ts)-ms(b.ts))||String(a.id).localeCompare(String(b.id));});
-  if(ALL.length)lastId=ALL[ALL.length-1].id;
+  if(s.messages&&s.messages.length)lastId=s.messages[s.messages.length-1].id;
   if(first||JSON.stringify(ST.status)!==prev)renderAgents();else updateAgents();
   renderStream();
   stamp();
