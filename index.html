@@ -398,6 +398,7 @@ function renderStream(full){
   });
   if (!box.children.length) box.appendChild(el('div','empty', view === 'all' ? 'مفيش كلام لسه.' : 'مفيش كلام بينكم لسه.'));
   if (added && stick) window.scrollTo(0, document.body.scrollHeight);
+  if (full && view === 'all') window.scrollTo(0, 0);
 }
 function nearBottom(){ return (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 140); }
 
@@ -551,14 +552,12 @@ function send(){
   var tgt = (view === 'all') ? target : agentName(view);
   busy = true;
   document.getElementById('send').disabled = true;
-  appendLocal(text, tgt, kind);
-  window.scrollTo(0, document.body.scrollHeight);
-  post({text:text, from:'eslam', target:tgt, thread:(tgt==='all'?'all':idOf(tgt)), kind:kind})
-    .then(function(){ setTimeout(function(){ busy = false; document.getElementById('send').disabled = false; load(false); }, 1200); })
-    .catch(function(){ busy = false; document.getElementById('send').disabled = false; });
   box.value = '';
   taskMode = false;
   syncTaskBtn();
+  post({text:text, from:'eslam', target:tgt, thread:(tgt==='all'?'all':idOf(tgt)), kind:kind})
+    .then(function(){ setTimeout(function(){ busy = false; document.getElementById('send').disabled = false; load(false); }, 1400); })
+    .catch(function(){ busy = false; document.getElementById('send').disabled = false; });
 }
 
 document.getElementById('send').onclick = send;
